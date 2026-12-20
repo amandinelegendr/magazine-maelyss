@@ -100,7 +100,15 @@
     let pageFlip;
 
     async function loadMagazine() {
-      const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
+      const response = await fetch(PDF_URL + '?v=' + Date.now());
+      if (!response.ok) {
+        throw new Error(`Impossible de récupérer le PDF (HTTP ${response.status})`);
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      if (arrayBuffer.byteLength === 0) {
+        throw new Error("Le fichier téléchargé est vide (0 octet).");
+      }
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const totalPages = pdf.numPages;
       const flipbookEl = document.getElementById('flipbook');
       const progressEl = document.getElementById('progress');
